@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 class Hospital extends Model
 {
     use HasUuid;
@@ -16,4 +16,10 @@ class Hospital extends Model
         'latitude',
         'longitude',
     ];
+
+
+    public function bloodRequests(): HasMany
+    {
+        return $this->hasMany(BloodRequest::class);
+    }
 }

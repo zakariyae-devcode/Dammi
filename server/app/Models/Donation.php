@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Donation extends Model
+{
+    use HasUuids;
+
+    protected $fillable = [
+        'blood_request_id', 'donor_id', 'status', 'donated_at',
+    ];
+
+    protected $casts = [
+        'donated_at' => 'datetime',
+    ];
+
+    public function bloodRequest(): BelongsTo
+    {
+        return $this->belongsTo(BloodRequest::class);
+    }
+
+    public function donor(): BelongsTo
+    {
+        return $this->belongsTo(Donor::class);
+    }
+}
