@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class Hospital extends Model
 {
-    use HasUuid;
+    use HasUuids;
 
     protected $fillable = [
         'name',
