@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('phone')->nullable()->unique()->after('email');
             $table->enum('role', ['user', 'admin'])->default('user')->after('phone');
-            $table->string('city')->nullable()->after('role');
+            $table->foreignUuid('city_id')->nullable()->after('role')->constrained()->nullOnDelete();
             //
         });
     }
@@ -25,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['phone', 'role', 'city']);
+            $table->dropColumn(['phone', 'role', 'city_id']);
         });
     }
 };

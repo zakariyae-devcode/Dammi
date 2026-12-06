@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+
 class Hospital extends Model
 {
     use HasUuid;
@@ -21,5 +22,10 @@ class Hospital extends Model
     public function bloodRequests(): HasMany
     {
         return $this->hasMany(BloodRequest::class);
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
     }
 }

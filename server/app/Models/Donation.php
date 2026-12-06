@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use APP\Enums\DonationStatus;
 class Donation extends Model
 {
     use HasUuids;
@@ -16,6 +16,7 @@ class Donation extends Model
 
     protected $casts = [
         'donated_at' => 'datetime',
+        'status' => DonationStatus::class,
     ];
 
     public function bloodRequest(): BelongsTo
