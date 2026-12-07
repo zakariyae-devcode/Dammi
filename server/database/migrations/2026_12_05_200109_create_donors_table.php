@@ -15,7 +15,6 @@ return new class extends Migration
             $table->uuid("id")->primary();
             $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
             $table->enum('blood_type', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])->index();
-            $table->foreignUuid('city_id')->constrained()->restrictOnDelete();
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
             $table->date('last_donation_date')->nullable();

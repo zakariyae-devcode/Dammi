@@ -24,8 +24,5 @@ class Hospital extends Model
         return $this->hasMany(BloodRequest::class);
     }
 
-    public function city(): BelongsTo
-    {
-        return $this->belongsTo(City::class);
-    }
+    
 }
