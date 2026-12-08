@@ -15,8 +15,8 @@ return new class extends Migration
             $table->uuid("id")->primary();
             $table->string("first_name")->nullable();
             $table->string("last_name")->nullable();
-            $table->string("cin")->unique();
-            $table->string("phone")->unique();
+            $table->string("cin")->unique()->nullable();
+            $table->string("phone")->unique()->nullable();
             $table->string("city")->nullable();
             $table->string("address")->nullable();
             $table->foreignUuid("user_id")->unique()->constrained("users","id");
