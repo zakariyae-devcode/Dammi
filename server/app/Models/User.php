@@ -12,13 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\ENums\UserRole;
+use Illuminate\Database\Eloquent\Factories\HasFactory; 
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasUuids;
+    use HasUuids,HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -33,10 +34,15 @@ class User extends Authenticatable
             'role' => UserRole::class
         ];
     }
-
+    protected $guarded = ["id"];
     public function donor(): HasOne
     {
         return $this->hasOne(Donor::class);
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
     }
 
     public function bloodRequests(): HasMany

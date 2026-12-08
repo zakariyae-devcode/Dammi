@@ -10,8 +10,8 @@ use APP\Enums\Urgency;
 use APP\Enums\BloodRequestStatus;
 class BloodRequest extends Model
 {
-     use HasUuids;
-
+    use HasUuids;
+    protected $guarded = ["id"];
     protected $fillable = [
         'requester_id', 'hospital_id', 'blood_type',
         'units_needed', 'units_fulfilled', 'urgency',

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 class Hospital extends Model
 {
     use HasUuids;
-
+    protected $guarded = ["id"];
     protected $fillable = [
         'name',
         'city',

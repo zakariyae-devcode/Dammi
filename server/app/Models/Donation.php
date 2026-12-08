@@ -9,7 +9,7 @@ use APP\Enums\DonationStatus;
 class Donation extends Model
 {
     use HasUuids;
-
+    protected $guarded = ["id"];
     protected $fillable = [
         'blood_request_id', 'donor_id', 'status', 'donated_at',
     ];

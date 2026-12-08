@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Donor extends Model
 {
     use HasUuid;
-
+    protected $guarded = ["id"];
     protected $fillable = [
         'user_id',
         'blood_type',
