@@ -26,6 +26,11 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    protected $fillable = [
+     'username',
+      'email',
+      'password',
+    ];
     protected function casts(): array
     {
         return [

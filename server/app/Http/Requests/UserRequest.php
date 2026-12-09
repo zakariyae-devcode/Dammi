@@ -23,7 +23,7 @@ class UserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'=> 'required|string|max:30',
+            "username" => "required|alpha_dash|unique:users,username",
             'email'=> 'required|string|email|max:50|unique:users,email',
             'password'=> 'required|string|min:8|confirmed',
         ];
