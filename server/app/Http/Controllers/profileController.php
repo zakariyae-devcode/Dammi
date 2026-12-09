@@ -5,31 +5,44 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Profile;
 use App\http\Request\ProfileRequest;
+use App\http\Request\ProfileUpdateRequest;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use Illuminate\Http\JsonResponse;
 class profileController extends Controller
 {
     
-    public function store(ProfileRequest $request)
+    public function store(ProfileRequest $request):JsonResponse
     {
-        try{
-            $profile=Profile::create([
-                "first_name"=>$request->first_name,
-                "last_name"=>$request->last_name,
-                "cin"=>$request->cin,
-                "phone"=>$request->phone,
-                "city"=>$request->city,
-                "address"=>$request->address
-            ]);
+        try 
+        {
+            $userId = $request->user()->id;
+
+            if (Profile::where('user_id', $userId)->exists()) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'User already has a profile',
+                    ], 409);
+                }
+
+            $data = $request->validated();
+            $data['user_id'] = $userId;
+
+            $profile = Profile::create($data);
 
             return response()->json([
-                status=>"Success",
-                message=>"profile create successfully"
-
-            ],201);
-        }
-        catch(Throwable $e){
-            Log:error("Profile Created Failed",[$e->getMessage()]);
+                'status' => 'success',
+                'message' => 'Profile created successfully',
+                'data' => [
+                    'profile' => $profile,
+                ],
+            ], 201);
+        } 
+        catch (Throwable $e) {
+            Log::error('Profile created failed', [
+                'user_id' => optional($request->user())->id,
+                'error' => $e->getMessage(),
+            ]);
 
             return response()->json([
                 'status' => 'error',
@@ -53,7 +66,7 @@ class profileController extends Controller
                 ], 404);
             }
 
-            if($profile->user_id !==$request->user()->id)
+            if((string) $profile->user_id !==(string) $request->user()->id)
             {
                 return response()->json([
                     'status' => 'error',
@@ -89,30 +102,32 @@ class profileController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateProfileRequest $request, string $id):JsonResponse
     {
-       try{
-            $profile=Profile::find($id);
+        try
+        {
+            $profile = Profile::find($id);
 
-            if(!$profile){
+            if (! $profile) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Profile not found',
                 ], 404);
             }
 
-            if($profile->user_id !==$request->user()->id)
-            {
+            if ((string) $profile->user_id !== (string) $request->user()->id) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Forbidden',
                 ], 403);
             }
+
             $profile->update($request->validated());
+            $profile->refresh();
 
             return response()->json([
                 'status' => 'success',
-                'message'=>"profile update Successfully",
+                'message' => 'Profile updated successfully',
                 'data' => [
                     'profile' => [
                         'id' => $profile->id,
@@ -123,27 +138,26 @@ class profileController extends Controller
                         'city' => $profile->city,
                         'address' => $profile->address,
                     ],
-                
-                ]
-            ], 201);
-
-        }catch(Throwable $e){
-            Log:error("Profile update Failed",[$e->getMessage()]);
+                ],
+            ], 200);
+        }catch (Throwable $e) {
+            Log::error('Profile update failed', [
+                'profile_id' => $id,
+                'user_id' => optional($request->user())->id,
+                'error' => $e->getMessage(),
+            ]);
 
             return response()->json([
                 'status' => 'error',
                 'message' => 'Internal server error',
             ], 500);
-
         }
-        
-
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $id):JsonResponse
     {
         try {
             $profile = Profile::find($id);
@@ -155,7 +169,7 @@ class profileController extends Controller
                 ], 404);
             }
 
-            if ( $profile->user_id !==  $request->user()->id) {
+            if ( (string) $profile->user_id !== (string) $request->user()->id) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Forbidden',

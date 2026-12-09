@@ -11,12 +11,14 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
+use Illuminate\Http\JsonResponse;
 class authController extends Controller
 {
     //
 
     //register
-    public function register(UserRequest $request){
+    public function register(UserRequest $request):JsonResponse
+    {
         try{
             $user=User::create([
                 "name"=>$request->username,
@@ -37,7 +39,7 @@ class authController extends Controller
             ],201);
 
         }
-        catch(Trowable $e) {
+        catch(Throwable $e) {
             Log::error('Register failed', ['error' => $e->getMessage()]);
 
             return response()->json([
@@ -50,7 +52,8 @@ class authController extends Controller
     }
 
     //login
-    public function login(LoginRequest $request){
+    public function login(LoginRequest $request):JsonResponse
+    {
         try
         {
 
@@ -108,10 +111,11 @@ class authController extends Controller
         
     }
     //logout
-    public function logout(Request $request){
+    public function logout(Request $request):JsonResponse
+    {
 
         try{
-            $request->user()->tokens()->delete();
+            $request->user()->currentAccessToken()->delete();
             return response()->json([
                 'status' => 'success',
                 'message' => 'Logged out successfully',
