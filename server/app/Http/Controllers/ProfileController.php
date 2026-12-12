@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Profile;
-use App\http\Request\ProfileRequest;
-use App\http\Request\ProfileUpdateRequest;
+use App\http\Requests\ProfileRequest;
+use App\http\Requests\ProfileUpdateRequest;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 use Illuminate\Http\JsonResponse;
@@ -180,14 +180,15 @@ class ProfileController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Profile deleted successfully',
-            ], 200);
+                
+            ], 203);
         } 
         catch (Throwable $e) {
-            Log:error("Profile update Failed",[$e->getMessage()]);
+            Log:error("Profile delete Failed",[$e->getMessage()]);
 
             return response()->json([
                 'status' => 'error',
+                'profile_id'=>$id,
                 'message' => 'Internal server error',
             ], 500);
         }
