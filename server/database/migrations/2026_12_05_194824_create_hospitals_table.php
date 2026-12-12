@@ -15,8 +15,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name');
             $table->string('city');
-            $table->string('address')->nullable();
-            $table->string('phone')->required();
+            $table->string('address');
+            $table->string('phone');
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
             $table->timestamps();
