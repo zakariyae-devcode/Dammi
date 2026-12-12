@@ -1,24 +1,26 @@
 <?php
 
-use Illuminate\Http\Request;
+
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\authController;
 
-// auth
+// public routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 
-Route::post("/register",[authController::class,'register']);
-Route::post('/login', [authController::class, 'login'])->middleware('throttle:30,1');
-
-
+// auth:sanctum routes
 Route::middleware('auth:sanctum')->group(function () {
-
     Route::post('/profiles', [ProfileController::class, 'store']);
     Route::get('/profiles/{id}', [ProfileController::class, 'show']);
     Route::put('/profiles/{id}', [ProfileController::class, 'update']);
-    Route::patch('/profiles/{id}', [ProfileController::class, 'update']);
     Route::delete('/profiles/{id}', [ProfileController::class, 'destroy']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+});
 
-
-    Route::post('/logout', [authController::class, 'logout']);
+// admin routes
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    //
 });
 

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 use Illuminate\Http\JsonResponse;
-class authController extends Controller
+class AuthController extends Controller
 {
     //
 

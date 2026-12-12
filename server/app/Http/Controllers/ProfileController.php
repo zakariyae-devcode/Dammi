@@ -9,7 +9,7 @@ use App\http\Request\ProfileUpdateRequest;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 use Illuminate\Http\JsonResponse;
-class profileController extends Controller
+class ProfileController extends Controller
 {
     
     public function store(ProfileRequest $request):JsonResponse
