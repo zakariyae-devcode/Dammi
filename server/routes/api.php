@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HospitalController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -31,4 +32,12 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::post('/hospitals', [HospitalController::class, 'store']);
     Route::patch('/hospitals/{id}', [HospitalController::class, 'update']);
     Route::delete('/hospitals/{id}', [HospitalController::class, 'destroy']);
+});
+
+//SuperAdmin routes
+Route::middleware(['auth:sanctum', 'superadmin'])->prefix('super-admin')->group(function () {
+    Route::get('/users',[UserController::class,'index']);
+    Route::patch('/users/{id}',[UserController::class,"updateRole"]);
+    Route::delete("/users/{id}",[UserController::class,'destroy']);
+    
 });

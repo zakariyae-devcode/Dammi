@@ -25,10 +25,10 @@ class AdminSeeder extends Seeder
         $admin = User::firstOrNew(["email"=>$email]);
 
         $admin->forceFill([
-            'username' => env('ADMINPANEL_USERNAME', 'AdminTest'),
-            'email' => env('ADMINPANEL_EMAIL', 'AdminTest@gmail.com'),
+            'username' => env('ADMINPANEL_USERNAME', 'SuperAdminTest'),
+            'email' => env('ADMINPANEL_EMAIL', 'SuperAdminTest@gmail.com'),
             'password' => Hash::make($password),
-            'role'=>UserRole::ADMIN,
+            'role'=>UserRole::SuperAdmin,
             'email_verified_at' => now(),
         ]);
         $admin->save();

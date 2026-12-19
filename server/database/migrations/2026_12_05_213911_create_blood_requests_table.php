@@ -15,7 +15,9 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('requester_id')
             ->constrained('users')->cascadeOnDelete();
-            $table->foreignUuid('hospital_id')->constrained()->cascadeOnDelete();
+            $table->string('patient_name');
+            $table->unsignedTinyInteger('patient_age');
+            $table->foreignUuid('hospital_id')->constrained('hospitals')->cascadeOnDelete();
             $table->enum('blood_type', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])->index();
             $table->unsignedTinyInteger('units_needed')->default(1);
             $table->unsignedTinyInteger('units_fulfilled')->default(0);

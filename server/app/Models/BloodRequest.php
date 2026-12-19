@@ -14,6 +14,7 @@ class BloodRequest extends Model
     protected $guarded = ["id"];
     protected $fillable = [
         'requester_id', 'hospital_id', 'blood_type',
+        'patient_name','patient_age',
         'units_needed', 'units_fulfilled', 'urgency',
         'contact_phone', 'notes', 'status',
         'approved_by', 'approved_at', 'expires_at',
