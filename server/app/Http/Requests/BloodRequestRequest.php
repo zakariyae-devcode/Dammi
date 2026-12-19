@@ -4,7 +4,9 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\Rule;
+use App\Enums\BloodType;
+use App\Enums\Urgency;
 class BloodRequestRequest extends FormRequest
 {
     /**
