@@ -12,10 +12,8 @@ use Throwable;
 
 use Illuminate\Http\Request;
 
-class BoloodRequestController extends Controller
+class BloodRequestController extends Controller
 {
-    
-
     // الطلبات الخاص التي يمكن لمسؤل رؤيتها سواء كانت مقبولة او مرفوضة او منتهية....
     public function index():JsonResponse
     {
@@ -48,7 +46,7 @@ class BoloodRequestController extends Controller
             ], 500);
         }
     }
-    // دلة انشاء الطلبات الخاصة بطلب الدم فقط الاشخاص الدين لديهم حساب 
+    // دلة انشاء الطلبات الخاصة بطلب الدم فقط الاشخاص الدين لديهم حساب
     public function store(BloodRequestRequest $request):JsonResponse
     {
         try {
@@ -57,10 +55,8 @@ class BoloodRequestController extends Controller
             $name = trim($data['hospital_name']);
             $escaped = addcslashes($name, '%_\\');
 
-            
             $matches = Hospital::where('name', 'ilike', $escaped)->limit(5)->get(['id', 'name', 'city']);
 
-           
             if ($matches->isEmpty()) {
                 $matches = Hospital::where('name', 'ilike', "%{$escaped}%")->limit(5)->get(['id', 'name', 'city']);
             }
@@ -81,8 +77,34 @@ class BoloodRequestController extends Controller
             }
 
             unset($data['hospital_name']);
-            $data['hospital_id'] = $matches->first()->id;
-            $data['requester_id'] = $request->user()->id;
+            $hospitalId = $matches->first()->id;
+            $requesterId = $request->user()->id;
+
+            $existingQuery = BloodRequest::where('requester_id', $requesterId)
+                ->where('hospital_id', $hospitalId)
+                ->whereIn('status', [
+                    RequestStatus::PENDING->value,
+                    RequestStatus::APPROVED->value,
+                ]);
+
+            if (isset($data['blood_type'])) {
+                $existingQuery->where('blood_type', $data['blood_type']);
+            }
+
+            $existingRequest = $existingQuery->first();
+
+            if ($existingRequest) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'A matching blood request already exists',
+                    'data' => [
+                        'blood_request' => $existingRequest->load('hospital:id,name'),
+                    ],
+                ], 409);
+            }
+
+            $data['hospital_id'] = $hospitalId;
+            $data['requester_id'] = $requesterId;
 
             $bloodRequest = BloodRequest::create($data);
             $bloodRequest->refresh()->load('hospital:id,name');
@@ -95,7 +117,8 @@ class BoloodRequestController extends Controller
                 ],
             ], 201);
         } 
-        catch (Throwable $e) {
+        catch (Throwable $e) 
+        {
             Log::error('Blood request creation failed', [
                 'user_id' => optional($request->user())->id,
                 'error' => $e->getMessage(),
@@ -107,7 +130,6 @@ class BoloodRequestController extends Controller
             ], 500);
         }
     }
-
     // دلة من خلالها يمكن لمستخدمين والمترعين رؤية الطلبات المتاحة
     public function open():JsonResponse
     {
@@ -157,6 +179,66 @@ class BoloodRequestController extends Controller
             ], 200);
         } catch (Throwable $e) {
             Log::error('Blood request show failed', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Internal server error',
+            ], 500);
+        }
+    }
+    // دلة تجديد طلب الدم
+    public function renew(Request $request, BloodRequest $bloodRequest): JsonResponse
+    {
+        try {
+            if ($bloodRequest->requester_id !== $request->user()->id) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Unauthorized',
+                ], 403);
+            }
+
+            if ($bloodRequest->status !== RequestStatus::APPROVED->value) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Only approved blood requests can be renewed',
+                ], 422);
+            }
+
+            if ($bloodRequest->renewal_count >= 2) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Maximum renewal limit reached',
+                ], 422);
+            }
+
+            $hours = (int) config('blood_requests.expires_after_hours', 168);
+
+            $bloodRequest = DB::transaction(function () use ($bloodRequest, $hours) {
+                $locked = BloodRequest::whereKey($bloodRequest->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $locked->update([
+                    'renewal_count' => $locked->renewal_count + 1,
+                    'expires_at' => now()->addHours($hours),
+                ]);
+
+                return $locked->refresh()->load('hospital:id,name');
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Blood request renewed successfully',
+                'data' => [
+                    'blood_request' => $bloodRequest,
+                ],
+            ], 200);
+        } catch (Throwable $e) {
+            Log::error('Blood request renewal failed', [
+                'user_id' => optional($request->user())->id,
+                'blood_request_id' => $bloodRequest->id,
+                'error' => $e->getMessage(),
+            ]);
 
             return response()->json([
                 'status' => 'error',
@@ -215,8 +297,6 @@ class BoloodRequestController extends Controller
             ], 500);
         }
     }
-
-   
     // دلة يقوم من خلالها المستخدم من حدف الطلبات فقط في حالة الطلب ان يكون في الحالة المعالجة
     public function destroy(Request $request, string $id): JsonResponse
     {

@@ -48,5 +48,20 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by($email . '|' . $request->ip()),
             ];
         });
+
+
+
+        RateLimiter::for('blood-requests-daily', function (Request $request) {
+        $key = $request->user()?->id ?? $request->ip();
+
+        return Limit::perDay(8)
+            ->by($key)
+            ->response(function (Request $request, array $headers) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'You can only create 5 blood requests per day',
+                ], 429, $headers);
+            });
+        });
     }
 }

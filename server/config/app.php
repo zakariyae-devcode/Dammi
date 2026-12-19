@@ -19,7 +19,7 @@ return [
 
     'blood_request_prune_after_days' => (int) env('BLOOD_REQUEST_PRUNE_AFTER_DAYS', 10),
 
-    'blood_request_expires_after_hours' => (int) env('BLOOD_REQUEST_EXPIRES_AFTER_HOURS', 48),
+    'blood_request_expires_after_hours' => (int) env('BLOOD_REQUEST_EXPIRES_AFTER_HOURS', 168),
 
     /*
     |--------------------------------------------------------------------------
