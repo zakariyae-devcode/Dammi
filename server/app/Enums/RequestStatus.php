@@ -8,5 +8,5 @@ enum RequestStatus:String
     case APPROVED = 'approved';
     case REJECTED = 'rejected';
     case FULFILLED = 'fulfilled';
-    case EXPIRING = 'expiring';
+    case EXPIRED = 'expired';
 }
